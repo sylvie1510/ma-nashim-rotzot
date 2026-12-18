@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>מה נשים רוצות?! · המחברת שלי</title>
+<meta name="theme-color" content="#F5EEE6">
+<link rel="stylesheet" href="polin.css">
+<style>
+:root{--bg:#F5EEE6;--dark:#3A271C;--wine:#781114;--pink:#E2A7BF;--red:#E3242B;--sand:#EADCCB}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--dark);font-family:Polin,system-ui,sans-serif;font-weight:300;font-size:18px;line-height:1.55}
+b,strong,h1,h2,h3,button{font-weight:900}
+.wrap{max-width:560px;margin:0 auto;padding:28px 20px 120px}
+.hero{text-align:center;padding:30px 0 10px}
+.hero h1{font-size:44px;line-height:1.05;margin:0;color:var(--wine)}
+.hero img{width:86%;max-width:420px;margin:10px auto 0;display:block;transform:rotate(-2deg)}
+.hero p{margin:18px 0 0;font-size:18px}
+.note{background:#fff;border:1.5px solid var(--sand);border-radius:16px;padding:14px 16px;font-size:15px;margin:22px 0 8px}
+.ex{background:#fff;border:1.5px solid var(--sand);border-radius:20px;margin:18px 0;overflow:hidden}
+.ex>summary{list-style:none;cursor:pointer;padding:18px 18px;display:flex;align-items:center;gap:14px}
+.ex>summary::-webkit-details-marker{display:none}
+.num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--wine);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.ex.done .num{background:var(--pink);color:var(--wine)}
+.st{flex:1}
+.st .k{font-size:13px;color:var(--wine);font-weight:900}
+.st .t{font-size:19px;font-weight:900;line-height:1.25}
+.chev{transition:transform .2s;color:var(--wine);font-size:20px}
+.ex[open] .chev{transform:rotate(180deg)}
+.body{padding:0 18px 20px;border-top:1.5px solid var(--sand)}
+.body p.q{font-weight:900;font-size:20px;margin:18px 0 6px;line-height:1.3}
+.body p.h{font-size:15px;margin:0 0 10px;opacity:.85}
+label{display:block;font-weight:900;font-size:15px;color:var(--wine);margin:14px 0 6px}
+textarea,input[type=text]{width:100%;font:inherit;font-weight:300;color:var(--dark);background:var(--bg);border:1.5px solid var(--sand);border-radius:12px;padding:12px 14px;resize:vertical;min-height:52px;outline:none}
+textarea{min-height:84px}
+textarea:focus,input:focus{border-color:var(--wine);background:#fff}
+.btn{display:inline-block;border:0;border-radius:40px;background:var(--wine);color:var(--bg);font:inherit;font-weight:900;font-size:17px;padding:12px 22px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--wine);border:1.5px solid var(--wine)}
+.timer{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
+.timer .clock{font-weight:900;font-size:28px;color:var(--wine);min-width:44px}
+.two{display:grid;grid-template-columns:1fr;gap:6px}
+.saved{font-size:13px;opacity:.6;margin-top:10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.cmp div{background:var(--bg);border-radius:12px;padding:12px;font-size:15px}
+.cmp h4{margin:0 0 6px;font-size:14px;color:var(--wine)}
+.cmp ol{margin:0;padding-right:18px}
+#summary{display:none;margin-top:30px}
+#summary .card{background:#fff;border:1.5px solid var(--sand);border-radius:20px;padding:20px}
+#summary h2{color:var(--wine);margin:0 0 4px}
+#summary h3{font-size:16px;color:var(--wine);margin:18px 0 4px}
+#summary p{margin:0;white-space:pre-wrap}
+.bar{position:fixed;bottom:0;left:0;right:0;background:rgba(245,238,230,.96);border-top:1.5px solid var(--sand);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.foot{text-align:center;font-size:14px;margin-top:40px;opacity:.75}
+@media print{.bar,.ex,.hero,.note,.foot{display:none!important}#summary{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>מה נשים רוצות?!</h1>
+    <img src="hw.png" alt="להיות האחת שלך">
+    <p>המחברת שלך להרצאה. נמלא אותה יחד, תרגיל אחרי תרגיל.</p>
+  </div>
+  <div class="note">🔒 כל מה שתכתבי נשמר <b>רק בטלפון שלך</b>. אף אחד לא רואה את זה, גם לא אני. בסוף תוכלי לשמור לעצמך את כל הדף.</div>
+
+  <div id="list"></div>
+
+  <div id="summary"><div class="card" id="sumcard"></div></div>
+
+  <div class="foot">סילבי פרידמן · מאמנת זוגות · @sylvie_selfishlove</div>
+</div>
+<div class="bar">
+  <button class="btn" id="showSum">הדף שלי</button>
+  <button class="btn ghost" id="share">לשמור לעצמי</button>
+</div>
+
+<script>
+const EX = [
+ {id:"open", k:"פתיחה", t:"3 דברים שאני רוצה בזוגיות", q:"יש לך 10 שניות. כתבי 3 דברים שאת רוצה בזוגיות.", h:"לא לחשוב יותר מדי. מה שעולה.", timer:10,
+  f:[["w1","1"],["w2","2"],["w3","3"]], input:true},
+ {id:"give", k:"חלק 1 · המלכוד", t:"איפה אני מוותרת על עצמי?", q:"איפה אני מוותרת על עצמי כדי לשמור על השקט?", h:"רק לכתוב. לא לשתף.",
+  f:[["give",""]]},
+ {id:"ice", k:"חלק 2 · הקרחון", t:"איזה קרחון אני סוחבת השבוע?", q:"קחי רגע אחד מהשבוע ורדי איתו ארבע קומות.", h:"מהקצה שמעל המים, ועד הכי עמוק.",
+  f:[["i1","מעל המים: מה עשיתי?"],["i2","הרגש והצורך: מה הרגשתי, ומה הייתי צריכה?"],["i3","האמונה המעכבת: איזה משפט עצר אותי?"],["i4","הפחד השורשי: ממה פחדתי?"]]},
+ {id:"pair", k:"חלק 2 · בזוגות", t:"ומה היית רוצה במקום?", q:"תלונה אחת מהשבועות האחרונים, ושלוש פעמים: \"ומה היית רוצה במקום?\"", h:"השכנה שלך שואלת. את עונה וכותבת.",
+  f:[["p0","התלונה שלי"],["p1","ומה היית רוצה במקום?"],["p2","ומה היית רוצה במקום?"],["p3","ומה היית רוצה במקום?"]]},
+ {id:"pain", k:"חלק 4 · כאב הוא מידע", t:"כשכואב לי, אני שואלת", q:"קחי את התלונה מהתרגיל בזוגות, וענִי על ארבע השאלות.", h:"",
+  f:[["c1","מה אני צריכה פה?"],["c2","מה אני רוצה פה?"],["c3","באיזה ערך שלי אני פוגעת?"],["c4","איזה גבול שלי נחצה? (או שאני חוצה בעצמי)"]]},
+ {id:"price", k:"חלק 4 · שני מחירים", t:"המחיר של להגיד, והמחיר של לא להגיד", q:"איזה צד מלא יותר?", h:"",
+  f:[["m1","מה אני מפחדת שיקרה אם אגיד?"],["m2","מה כבר קורה לי כי אני לא אומרת?"]]},
+ {id:"say", k:"חלק 4 · להסכים להיראות", t:"המשפט שלי", q:"משפט אחד שמתחיל ב\"אני צריכה\" או \"חשוב לי\".", h:"משפט שאת מוכנה להגיד השבוע. פעם אחת. בקול.",
+  f:[["say",""]]},
+ {id:"again", k:"סגירה", t:"3 דברים שאני רוצה, שוב", q:"בלי להסתכל על מה שכתבת בהתחלה: 3 דברים שאת רוצה.", h:"ואז תשווי. מה השתנה?",
+  f:[["a1","1"],["a2","2"],["a3","3"]], input:true, compare:true}
+];
+const KEY="mnr-notebook-v1";
+let D={}; try{D=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const filled=e=>e.f.some(([k])=>(D[k]||"").trim());
+
+function render(){
+  const L=document.getElementById("list"); L.innerHTML="";
+  EX.forEach((e,i)=>{
+    const d=document.createElement("details"); d.className="ex"+(filled(e)?" done":""); d.id="ex-"+(i+1);
+    let h=`<summary><span class="num">${i+1}</span><span class="st"><span class="k">${e.k}</span><br><span class="t">${e.t}</span></span><span class="chev">⌄</span></summary><div class="body">`;
+    h+=`<p class="q">${esc(e.q)}</p>`+(e.h?`<p class="h">${esc(e.h)}</p>`:"");
+    if(e.timer) h+=`<div class="timer"><button class="btn ghost" data-timer="${e.timer}">▶︎ 10 שניות</button><span class="clock"></span></div>`;
+    e.f.forEach(([k,l])=>{
+      h+=(l?`<label for="${k}">${esc(l)}</label>`:"")+(e.input?`<input type="text" id="${k}" data-k="${k}" value="${esc(D[k])}">`:`<textarea id="${k}" data-k="${k}">${esc(D[k])}</textarea>`);
+    });
+    if(e.compare) h+=`<div class="cmp" id="cmp"></div>`;
+    h+=`<div class="saved">נשמר אוטומטית בטלפון שלך</div></div>`;
+    d.innerHTML=h; L.appendChild(d);
+  });
+  document.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{
+    D[el.dataset.k]=el.value; save();
+    const ex=el.closest(".ex"); const e=EX[+ex.id.split("-")[1]-1]; ex.classList.toggle("done",filled(e));
+    if(e.compare) cmp();
+  }));
+  document.querySelectorAll("[data-timer]").forEach(b=>b.addEventListener("click",()=>{
+    let n=+b.dataset.timer; const c=b.nextElementSibling; c.textContent=n; document.getElementById("w1").focus();
+    const t=setInterval(()=>{n--; c.textContent=n>0?n:"עצרו ✋"; if(n<=0)clearInterval(t)},1000);
+  }));
+  cmp();
+  // open by hash (#3) or first unfilled
+  const m=location.hash.match(/\d+/); const target=m?+m[0]:(EX.findIndex(e=>!filled(e))+1||1);
+  const el=document.getElementById("ex-"+target); if(el){el.open=true; if(m) setTimeout(()=>el.scrollIntoView({behavior:"smooth"}),100)}
+}
+function cmp(){
+  const c=document.getElementById("cmp"); if(!c) return;
+  const li=ks=>ks.map(k=>D[k]?`<li>${esc(D[k])}</li>`:"").join("");
+  c.innerHTML=`<div><h4>בהתחלה</h4><ol>${li(["w1","w2","w3"])}</ol></div><div><h4>עכשיו</h4><ol>${li(["a1","a2","a3"])}</ol></div>`;
+}
+function summaryText(){
+  let t="מה נשים רוצות?! · המחברת שלי\n";
+  EX.forEach((e,i)=>{ if(!filled(e)) return; t+=`\n${i+1}. ${e.t}\n`; e.f.forEach(([k,l])=>{ if((D[k]||"").trim()) t+=(l.length>2?l+"\n":(l?l+". ":""))+D[k].trim()+"\n"; }); });
+  return t;
+}
+function showSummary(){
+  const s=document.getElementById("summary"), c=document.getElementById("sumcard");
+  let h=`<h2>הדף שלי</h2><div style="font-size:14px;opacity:.75">מה נשים רוצות?! · להיות האחת שלך</div>`;
+  let any=false;
+  EX.forEach((e,i)=>{ if(!filled(e)) return; any=true; h+=`<h3>${i+1}. ${esc(e.t)}</h3>`;
+    e.f.forEach(([k,l])=>{ if((D[k]||"").trim()) h+=`<p>${l&&l.length>2?"<b>"+esc(l)+"</b> ":""}${esc(D[k])}</p>`; }); });
+  if(!any) h+=`<p style="margin-top:14px">עוד לא כתבת כלום. נתחיל בתרגיל 1 🙂</p>`;
+  c.innerHTML=h; s.style.display="block"; s.scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("showSum").onclick=showSummary;
+document.getElementById("share").onclick=async()=>{
+  const t=summaryText();
+  if(navigator.share){ try{ await navigator.share({title:"המחברת שלי",text:t}); return }catch(e){ if(e.name==="AbortError") return } }
+  try{ await navigator.clipboard.writeText(t); alert("הועתק! אפשר להדביק בוואטסאפ לעצמך או בפתקים.") }catch(e){ showSummary(); setTimeout(()=>window.print(),300) }
+};
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
