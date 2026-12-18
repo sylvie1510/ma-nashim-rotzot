@@ -52,6 +52,24 @@ textarea:focus,input:focus{border-color:var(--wine);background:#fff}
 .cmp div{background:var(--bg);border-radius:12px;padding:12px;font-size:15px}
 .cmp h4{margin:0 0 6px;font-size:14px;color:var(--wine)}
 .cmp ol{margin:0;padding-right:18px}
+.berg{margin:16px -18px 0;overflow:hidden;border-radius:0 0 20px 20px}
+.berg .sky{padding:8px 0 0;background:linear-gradient(#F3E3E9,#EADCCB)}
+.berg .wave{display:block;width:100%;height:18px;margin-top:-1px}
+.berg .sea{background:var(--dark);padding:0 0 26px;margin-top:-2px}
+.side{color:var(--pink);font-weight:900;font-size:12px;letter-spacing:.5px;padding:6px 16px 0;text-align:right}
+.sky .side{color:var(--wine)}
+.lay{position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 0 18px;margin-bottom:5px}
+.lay::before{content:"";position:absolute;inset:0;z-index:0}
+.lay>*{position:relative;z-index:1}
+.lay .ln{font-weight:900;font-size:14px;color:var(--wine);margin-bottom:6px;text-align:center;line-height:1.25}
+.lay .ln small{display:block;font-weight:300;font-size:13px;color:var(--dark)}
+.lay textarea{background:rgba(255,255,255,.6);border:1.5px dashed var(--wine);min-height:70px;text-align:center;font-size:16px}
+.lay textarea:focus{background:#fff;border-style:solid}
+.l1{padding-top:30px;margin-bottom:0}.l1::before{background:#fff;box-shadow:none;clip-path:polygon(44% 0,56% 0,80% 100%,20% 100%);filter:drop-shadow(0 0 0 #000)}
+.l1>*{width:50%}
+.l2::before{background:#F7F1EA;clip-path:polygon(18% 0,82% 0,92% 100%,8% 100%)}.l2>*{width:66%}
+.l3::before{background:var(--sand);clip-path:polygon(8% 0,92% 0,96% 100%,4% 100%)}.l3>*{width:78%}
+.l4{padding-bottom:70px}.l4::before{background:var(--pink);clip-path:polygon(4% 0,96% 0,90% 62%,64% 100%,34% 100%,10% 64%)}.l4>*{width:66%}
 #summary{display:none;margin-top:30px}
 #summary .card{background:#fff;border:1.5px solid var(--sand);border-radius:20px;padding:20px}
 #summary h2{color:var(--wine);margin:0 0 4px}
@@ -87,8 +105,8 @@ textarea:focus,input:focus{border-color:var(--wine);background:#fff}
 const EX = [
  {id:"give", k:"חלק 1 · המלכוד", t:"איפה אני מוותרת על עצמי?", q:"איפה אני מוותרת על עצמי כדי לשמור על השקט?", h:"רק לכתוב. לא לשתף.",
   f:[["give",""]]},
- {id:"ice", k:"חלק 2 · הקרחון", t:"איזה קרחון אני סוחבת השבוע?", q:"קחי רגע אחד מהשבוע ורדי איתו ארבע קומות.", h:"מהקצה שמעל המים, ועד הכי עמוק.",
-  f:[["i1","מעל המים: מה עשיתי?"],["i2","הרגש והצורך: מה הרגשתי, ומה הייתי צריכה?"],["i3","האמונה המעכבת: איזה משפט עצר אותי?"],["i4","הפחד השורשי: ממה פחדתי?"]]},
+ {id:"ice", k:"חלק 2 · הקרחון", t:"איזה קרחון אני סוחבת השבוע?", q:"קחי רגע אחד מהשבוע ורדי איתו לעומק הקרחון.", h:"כתבי בתוך הקרחון: מהקצה שמעל המים, ועד הכי עמוק.",
+  ice:true, f:[["i1","מעל המים: מה עשיתי?"],["i2","הרגש והצורך: מה הרגשתי, ומה הייתי צריכה?"],["i3","האמונה המעכבת: איזה משפט עצר אותי?"],["i4","הפחד השורשי: ממה פחדתי?"]]},
  {id:"pair", k:"חלק 2 · בזוגות", t:"ומה היית רוצה במקום?", q:"תלונה אחת מהשבועות האחרונים, ושלוש פעמים: \"ומה היית רוצה במקום?\"", h:"השכנה שלך שואלת. את עונה וכותבת.",
   f:[["p0","התלונה שלי"],["p1","ומה היית רוצה במקום?"],["p2","ומה היית רוצה במקום?"],["p3","ומה היית רוצה במקום?"]]},
  {id:"pain", k:"חלק 4 · כאב הוא מידע", t:"כשכואב לי, אני שואלת", q:"קחי את התלונה מהתרגיל בזוגות, וענִי על ארבע השאלות.", h:"",
@@ -114,6 +132,11 @@ function render(){
     let h=`<summary><span class="num">${i+1}</span><span class="st"><span class="k">${e.k}</span><br><span class="t">${e.t}</span></span><span class="chev">⌄</span></summary><div class="body">`;
     h+=`<p class="q">${esc(e.q)}</p>`+(e.h?`<p class="h">${esc(e.h)}</p>`:"");
     if(e.timer) h+=`<div class="timer"><button class="btn ghost" data-timer="${e.timer}">▶︎ 10 שניות</button><span class="clock"></span></div>`;
+    if(e.ice){
+      const L=[["l1","מעל המים","מה עשיתי?"],["l2","הרגש והצורך","מה הרגשתי, ומה הייתי צריכה?"],["l3","האמונה המעכבת","איזה משפט עצר אותי?"],["l4","הפחד השורשי","ממה פחדתי?"]];
+      const lay=(i)=>{const [k]=e.f[i];return `<div class="lay ${L[i][0]}"><label class="ln" for="${k}">${L[i][1]}<small>${L[i][2]}</small></label><textarea id="${k}" data-k="${k}">${esc(D[k])}</textarea></div>`};
+      h+=`<div class="berg"><div class="sky"><div class="side">מה שרואים</div>${lay(0)}</div><svg class="wave" viewBox="0 0 400 18" preserveAspectRatio="none"><rect width="400" height="18" fill="#EADCCB"/><path d="M0 8 Q25 0 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8 V18 H0Z" fill="#3A271C"/></svg><div class="sea"><div class="side">מה שמתחת למים</div>${lay(1)}${lay(2)}${lay(3)}</div></div>`;
+    } else
     e.f.forEach(([k,l])=>{
       const isRate=e.rate&&e.rate.includes(k);
       h+=(l?`<label for="${k}">${isRate?"מה אני רוצה ":""}${esc(l)}</label>`:"")+((e.input||isRate)?`<input type="text" id="${k}" data-k="${k}" value="${esc(D[k])}">`:`<textarea id="${k}" data-k="${k}">${esc(D[k])}</textarea>`);
