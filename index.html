@@ -42,6 +42,12 @@ textarea:focus,input:focus{border-color:var(--wine);background:#fff}
 .timer .clock{font-weight:900;font-size:28px;color:var(--wine);min-width:44px}
 .two{display:grid;grid-template-columns:1fr;gap:6px}
 .saved{font-size:13px;opacity:.6;margin-top:10px}
+.rate{margin:8px 0 4px}
+.rate span{font-size:13px;opacity:.8;display:block;margin-bottom:6px}
+.rate div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;direction:ltr}
+.rate button{font:inherit;font-weight:900;font-size:14px;padding:8px 0;border-radius:10px;border:1.5px solid var(--sand);background:#fff;color:var(--dark)}
+.rate button.on{background:var(--red);color:var(--bg);border-color:var(--red);box-shadow:2px 2px 0 var(--pink)}
+.after{margin-top:18px;background:var(--dark);color:var(--bg);border-radius:14px;padding:14px 16px;font-weight:900;font-size:17px;line-height:1.4}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .cmp div{background:var(--bg);border-radius:12px;padding:12px;font-size:15px}
 .cmp h4{margin:0 0 6px;font-size:14px;color:var(--wine)}
@@ -79,8 +85,6 @@ textarea:focus,input:focus{border-color:var(--wine);background:#fff}
 
 <script>
 const EX = [
- {id:"open", k:"פתיחה", t:"3 דברים שאני רוצה בזוגיות", q:"יש לך 10 שניות. כתבי 3 דברים שאת רוצה בזוגיות.", h:"לא לחשוב יותר מדי. מה שעולה.", timer:10,
-  f:[["w1","1"],["w2","2"],["w3","3"]], input:true},
  {id:"give", k:"חלק 1 · המלכוד", t:"איפה אני מוותרת על עצמי?", q:"איפה אני מוותרת על עצמי כדי לשמור על השקט?", h:"רק לכתוב. לא לשתף.",
   f:[["give",""]]},
  {id:"ice", k:"חלק 2 · הקרחון", t:"איזה קרחון אני סוחבת השבוע?", q:"קחי רגע אחד מהשבוע ורדי איתו ארבע קומות.", h:"מהקצה שמעל המים, ועד הכי עמוק.",
@@ -91,10 +95,11 @@ const EX = [
   f:[["c1","מה אני צריכה פה?"],["c2","מה אני רוצה פה?"],["c3","באיזה ערך שלי אני פוגעת?"],["c4","איזה גבול שלי נחצה? (או שאני חוצה בעצמי)"]]},
  {id:"price", k:"חלק 4 · שני מחירים", t:"המחיר של להגיד, והמחיר של לא להגיד", q:"איזה צד מלא יותר?", h:"",
   f:[["m1","מה אני מפחדת שיקרה אם אגיד?"],["m2","מה כבר קורה לי כי אני לא אומרת?"]]},
+ {id:"bring", k:"חלק 4 · התפקיד שלי", t:"מה אני רוצה, וכמה אני מביאה את זה בעצמי", q:"כתבי 3 דברים שאת רוצה בזוגיות. ומ־1 עד 10: כמה את מביאה אותם בעצמך?", h:"את חיה את זה? יוזמת את זה? נותנת את זה מתוכך?",
+  f:[["b1","1"],["b2","2"],["b3","3"],["b4","דבר אחד שאביא בעצמי השבוע"]], rate:["b1","b2","b3"], after:"רגע לפני שאני רוצה שהוא ימלא את החסך הזה, אני ממלאת אותו."},
  {id:"say", k:"חלק 4 · להסכים להיראות", t:"המשפט שלי", q:"משפט אחד שמתחיל ב\"אני צריכה\" או \"חשוב לי\".", h:"משפט שאת מוכנה להגיד השבוע. פעם אחת. בקול.",
-  f:[["say",""]]},
- {id:"again", k:"סגירה", t:"3 דברים שאני רוצה, שוב", q:"בלי להסתכל על מה שכתבת בהתחלה: 3 דברים שאת רוצה.", h:"ואז תשווי. מה השתנה?",
-  f:[["a1","1"],["a2","2"],["a3","3"]], input:true, compare:true}
+  f:[["say",""]]}
+
 ];
 const KEY="mnr-notebook-v1";
 let D={}; try{D=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
@@ -110,8 +115,11 @@ function render(){
     h+=`<p class="q">${esc(e.q)}</p>`+(e.h?`<p class="h">${esc(e.h)}</p>`:"");
     if(e.timer) h+=`<div class="timer"><button class="btn ghost" data-timer="${e.timer}">▶︎ 10 שניות</button><span class="clock"></span></div>`;
     e.f.forEach(([k,l])=>{
-      h+=(l?`<label for="${k}">${esc(l)}</label>`:"")+(e.input?`<input type="text" id="${k}" data-k="${k}" value="${esc(D[k])}">`:`<textarea id="${k}" data-k="${k}">${esc(D[k])}</textarea>`);
+      const isRate=e.rate&&e.rate.includes(k);
+      h+=(l?`<label for="${k}">${isRate?"מה אני רוצה ":""}${esc(l)}</label>`:"")+((e.input||isRate)?`<input type="text" id="${k}" data-k="${k}" value="${esc(D[k])}">`:`<textarea id="${k}" data-k="${k}">${esc(D[k])}</textarea>`);
+      if(isRate){ h+=`<div class="rate" data-r="${k}r"><span>כמה אני מביאה את זה בעצמי?</span><div>`+[...Array(10)].map((_,n)=>`<button type="button" class="${D[k+"r"]==n+1?"on":""}" data-v="${n+1}">${n+1}</button>`).join("")+`</div></div>`; }
     });
+    if(e.after) h+=`<div class="after">${esc(e.after)}</div>`;
     if(e.compare) h+=`<div class="cmp" id="cmp"></div>`;
     h+=`<div class="saved">נשמר אוטומטית בטלפון שלך</div></div>`;
     d.innerHTML=h; L.appendChild(d);
@@ -120,6 +128,10 @@ function render(){
     D[el.dataset.k]=el.value; save();
     const ex=el.closest(".ex"); const e=EX[+ex.id.split("-")[1]-1]; ex.classList.toggle("done",filled(e));
     if(e.compare) cmp();
+  }));
+  document.querySelectorAll(".rate button").forEach(b=>b.addEventListener("click",()=>{
+    const r=b.closest(".rate"); D[r.dataset.r]=+b.dataset.v; save();
+    r.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
   }));
   document.querySelectorAll("[data-timer]").forEach(b=>b.addEventListener("click",()=>{
     let n=+b.dataset.timer; const c=b.nextElementSibling; c.textContent=n; document.getElementById("w1").focus();
@@ -137,7 +149,7 @@ function cmp(){
 }
 function summaryText(){
   let t="מה נשים רוצות?! · המחברת שלי\n";
-  EX.forEach((e,i)=>{ if(!filled(e)) return; t+=`\n${i+1}. ${e.t}\n`; e.f.forEach(([k,l])=>{ if((D[k]||"").trim()) t+=(l.length>2?l+"\n":(l?l+". ":""))+D[k].trim()+"\n"; }); });
+  EX.forEach((e,i)=>{ if(!filled(e)) return; t+=`\n${i+1}. ${e.t}\n`; e.f.forEach(([k,l])=>{ if((D[k]||"").trim()) t+=(l.length>2?l+"\n":(l?l+". ":""))+D[k].trim()+(D[k+"r"]?` (${D[k+"r"]}/10)`:"")+"\n"; }); });
   return t;
 }
 function showSummary(){
@@ -145,7 +157,7 @@ function showSummary(){
   let h=`<h2>הדף שלי</h2><div style="font-size:14px;opacity:.75">מה נשים רוצות?! · להיות האחת שלך</div>`;
   let any=false;
   EX.forEach((e,i)=>{ if(!filled(e)) return; any=true; h+=`<h3>${i+1}. ${esc(e.t)}</h3>`;
-    e.f.forEach(([k,l])=>{ if((D[k]||"").trim()) h+=`<p>${l&&l.length>2?"<b>"+esc(l)+"</b> ":""}${esc(D[k])}</p>`; }); });
+    e.f.forEach(([k,l])=>{ if((D[k]||"").trim()) h+=`<p>${l&&l.length>2?"<b>"+esc(l)+"</b> ":""}${esc(D[k])}${D[k+"r"]?` · <b>${D[k+"r"]}/10</b>`:""}</p>`; }); });
   if(!any) h+=`<p style="margin-top:14px">עוד לא כתבת כלום. נתחיל בתרגיל 1 🙂</p>`;
   c.innerHTML=h; s.style.display="block"; s.scrollIntoView({behavior:"smooth"});
 }
